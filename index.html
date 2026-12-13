@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Futuro da Fachada</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700;800;900&display=swap">
+
+<style>
+:root {
+  --bg: #0A0C10;
+  --bg-alt: #12151B;
+  --fg: #F4F4F5;
+  --fg-muted: #9CA3AF;
+  --accent: #38BDF8;
+  --accent-2: #818CF8;
+  --green: #34D399;
+  --green-soft: rgba(52,211,153,0.08);
+  --card: rgba(255,255,255,0.035);
+  --card-border: rgba(255,255,255,0.07);
+  --divider: rgba(255,255,255,0.05);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font-display: 'DM Serif Display','Georgia',serif;
+  --font-body: 'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --bg:#0A0C10;--bg-alt:#12151B;--fg:#F4F4F5;--fg-muted:#9CA3AF;
+    --card:rgba(255,255,255,0.035);--card-border:rgba(255,255,255,0.07);
+    --divider:rgba(255,255,255,0.05);
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ---- URBAN BACKGROUND ---- */
+.bg-urban{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+
+/* Skyline silhouette */
+.skyline{position:absolute;bottom:0;left:0;width:200%;height:45vh;opacity:0.03;animation:skyline-drift 60s linear infinite}
+@keyframes skyline-drift{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* Grid lines */
+.grid-overlay{position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);
+  background-size:60px 60px;
+  animation:grid-pulse 8s ease-in-out infinite;
+}
+@keyframes grid-pulse{0%,100%{opacity:0.4}50%{opacity:0.8}}
+
+/* Accent glow */
+.bg-glow{position:absolute;width:300px;height:300px;border-radius:50%;filter:blur(100px);opacity:0.12;will-change:transform}
+.bg-glow-1{background:var(--accent);top:20%;left:-80px;animation:glow-move-1 25s ease-in-out infinite}
+.bg-glow-2{background:var(--green);bottom:30%;right:-60px;animation:glow-move-2 30s ease-in-out infinite}
+@keyframes glow-move-1{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,60px)}}
+@keyframes glow-move-2{0%,100%{transform:translate(0,0)}50%{transform:translate(-50px,-40px)}}
+
+.page-wrapper{position:relative;z-index:1;max-width:540px;margin:0 auto}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* ---- VIDEO HERO ---- */
+.hero-video-wrap{position:relative;width:100%;min-height:92vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.hero-video-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,12,16,0.95) 0%,rgba(10,12,16,0.7) 25%,rgba(10,12,16,0.3) 55%,rgba(10,12,16,0.1) 80%,transparent 100%)}
+.hero-content{position:relative;z-index:2;padding:0 max(20px,env(safe-area-inset-left,0px)) 3.5rem max(20px,env(safe-area-inset-right,0px))}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--green);background:var(--green-soft);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:7px 16px;border-radius:100px;border:1px solid rgba(52,211,153,0.2);margin-bottom:1.2rem}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse-dot 2s ease-in-out infinite;box-shadow:0 0 8px rgba(52,211,153,0.3)}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero-title{font-family:var(--font-display);font-size:clamp(2.6rem,10vw,4rem);line-height:1.05;color:#fff;margin:0 0 .8rem;text-wrap:balance}
+.hero-title .grad{background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-subtitle{font-size:1rem;color:rgba(255,255,255,.55);font-weight:400;line-height:1.6;max-width:380px}
+.hero-scroll{position:absolute;bottom:1.2rem;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;color:rgba(255,255,255,.25);font-size:.58rem;letter-spacing:.15em;text-transform:uppercase}
+.scroll-arrow{width:18px;height:18px;border-right:1.5px solid rgba(255,255,255,.25);border-bottom:1.5px solid rgba(255,255,255,.25);transform:rotate(45deg);animation:bounce-arrow 2s ease-in-out infinite}
+@keyframes bounce-arrow{0%,100%{transform:rotate(45deg) translate(0,0);opacity:.25}50%{transform:rotate(45deg) translate(4px,4px);opacity:.7}}
+
+/* ---- BUILDING PHOTO ---- */
+.building-photo-section{padding:2rem 16px 0}
+.building-photo-wrap{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--card-border)}
+.building-photo{width:100%;display:block;transition:transform 6s ease-out}
+.building-photo.zoomed{transform:scale(1.03)}
+.building-photo-caption{padding:.8rem 1.2rem 0;font-size:.8rem;color:var(--fg-muted);font-weight:500;text-align:center}
+
+/* ---- SECTIONS GENERAL ---- */
+.section{padding-block:2.5rem}
+.section-label{font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem}
+.section-title{font-family:var(--font-display);font-size:clamp(1.5rem,5.5vw,2rem);line-height:1.15;margin:0 0 1rem;text-wrap:balance}
+.section-divider{height:1px;background:linear-gradient(90deg,transparent,var(--card-border),transparent);margin:0 16px}
+
+/* ---- COLOR SWATCHES ---- */
+.color-display{display:flex;gap:14px;margin-top:1.2rem}
+.color-swatch{flex:1;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--card-border);transition:transform .3s ease,border-color .3s ease}
+.color-swatch:active{transform:scale(.97)}
+.swatch-block{height:100px;position:relative}
+.swatch-block::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 60%,rgba(0,0,0,.12) 100%)}
+.swatch-info{padding:10px 12px;background:var(--card);border-top:1px solid var(--card-border)}
+.swatch-name{font-size:.8rem;font-weight:600;margin:0 0 1px}
+.swatch-hex{font-size:.7rem;color:var(--fg-muted)}
+.color-note{margin-top:.8rem;font-size:.78rem;color:var(--fg-muted);line-height:1.5}
+
+/* ---- CONQUEST ---- */
+.conquest{position:relative;margin:0 16px;padding:2rem 1.5rem;border-radius:var(--radius);background:linear-gradient(135deg,rgba(52,211,153,0.06) 0%,rgba(56,189,248,0.04) 100%);border:1px solid rgba(52,211,153,0.12);overflow:hidden}
+.conquest::before{content:'';position:absolute;inset:-1px;border-radius:var(--radius);background:linear-gradient(135deg,var(--green),var(--accent));opacity:.06;z-index:0;animation:shimmer-border 4s ease-in-out infinite}
+@keyframes shimmer-border{0%,100%{opacity:.04}50%{opacity:.12}}
+.conquest-content{position:relative;z-index:1}
+
+/* Confetti burst */
+.confetti-container{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:0;transition:opacity .6s ease}
+.confetti-container.active{opacity:1}
+.confetti-piece{position:absolute;width:6px;height:6px;border-radius:1px;opacity:0}
+.confetti-container.active .confetti-piece{animation:confetti-fall 2.5s ease-out forwards}
+@keyframes confetti-fall{
+  0%{transform:translateY(0) rotate(0deg) scale(0);opacity:0}
+  10%{opacity:1;transform:translateY(-20px) rotate(45deg) scale(1)}
+  100%{transform:translateY(250px) rotate(720deg) scale(.3);opacity:0}
+}
+
+/* Glow pulse on conquest */
+.conquest-glow{position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,0.2),transparent 70%);filter:blur(40px);opacity:0;transition:opacity 1s ease;pointer-events:none}
+.conquest.visible .conquest-glow{opacity:1;animation:glow-breathe 3s ease-in-out infinite}
+@keyframes glow-breathe{0%,100%{transform:translateX(-50%) scale(1);opacity:.6}50%{transform:translateX(-50%) scale(1.2);opacity:1}}
+
+.conquest-badge{display:inline-flex;align-items:center;gap:5px;font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:.8rem}
+.conquest-title{font-family:var(--font-display);font-size:clamp(1.4rem,5vw,1.8rem);line-height:1.15;margin-bottom:.8rem;color:#fff}
+.conquest-title .february{color:var(--green)}
+.conquest-desc{font-size:.86rem;color:var(--fg-muted);line-height:1.65}
+.conquest-desc strong{color:var(--fg);font-weight:600}
+.conquest-stat-row{display:flex;gap:12px;margin-top:1.2rem}
+.conquest-stat{flex:1;padding:.8rem;border-radius:var(--radius-sm);background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);text-align:center}
+.conquest-stat-value{font-family:var(--font-display);font-size:1.3rem;color:var(--green);line-height:1.2}
+.conquest-stat-label{font-size:.68rem;color:var(--fg-muted);margin-top:2px}
+
+/* ---- COMPANY CARD ---- */
+.company-card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);overflow:hidden;margin-top:1.5rem;transition:border-color .3s ease}
+.company-header{padding:1.2rem 1.2rem 1rem;border-bottom:1px solid var(--card-border)}
+.company-name{font-family:var(--font-display);font-size:1.4rem;margin:0 0 .3rem}
+.company-cnpj{font-size:.75rem;color:var(--fg-muted);font-variant-numeric:tabular-nums}
+.company-body{padding:1rem 1.2rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.company-stat{display:flex;flex-direction:column;gap:2px}
+.stat-value{font-size:1.1rem;font-weight:700;color:var(--fg);line-height:1.2}
+.stat-label{font-size:.7rem;color:var(--fg-muted);line-height:1.3}
+.company-footer{padding:.8rem 1.2rem;background:rgba(255,255,255,.02);border-top:1px solid var(--card-border);display:flex;align-items:center;gap:8px}
+.check-icon{width:18px;height:18px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.check-icon svg{width:11px;height:11px}
+.company-footer-text{font-size:.75rem;font-weight:500;color:var(--fg-muted)}
+
+/* ---- RATEIO ESTIMATE ---- */
+.rateio-section{padding-block:2.5rem}
+.rateio-estimate-box{position:relative;margin-top:1.2rem;padding:2.5rem 1.5rem 2rem;border-radius:var(--radius);background:linear-gradient(160deg,rgba(56,189,248,0.05) 0%,rgba(129,140,248,0.03) 100%);border:1px solid rgba(56,189,248,0.1);text-align:center;overflow:hidden}
+.rateio-estimate-box::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(56,189,248,0.06),transparent 60%);pointer-events:none}
+.rateio-badge{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;font-size:.65rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);background:rgba(56,189,248,0.08);padding:6px 16px;border-radius:100px;border:1px solid rgba(56,189,248,0.15);margin-bottom:1.2rem;animation:badge-pulse 3s ease-in-out infinite}
+@keyframes badge-pulse{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,0)}50%{box-shadow:0 0 20px 4px rgba(56,189,248,0.06)}}
+.rateio-range-label{position:relative;z-index:1;font-size:.82rem;color:var(--fg-muted);margin-bottom:.4rem}
+.rateio-range{position:relative;z-index:1;font-family:var(--font-display);font-size:clamp(2.8rem,11vw,4.2rem);line-height:1.1;color:#fff;margin-bottom:.4rem;letter-spacing:-.02em}
+.rateio-range .currency{font-size:.55em;vertical-align:super;color:var(--accent)}
+.rateio-range .sep{color:var(--fg-muted);font-size:.5em;margin:0 .1em}
+.rateio-unit{position:relative;z-index:1;font-size:.85rem;color:var(--fg-muted);font-weight:500}
+.rateio-disclaimer{position:relative;z-index:1;margin-top:1.2rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.05);font-size:.75rem;color:var(--fg-muted);line-height:1.6;opacity:.8}
+.rateio-breakdown{margin-top:1.2rem;border-radius:var(--radius);overflow:hidden;border:1px solid var(--card-border)}
+.rateio-row{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.2rem;background:var(--card)}
+.rateio-row+.rateio-row{border-top:1px solid var(--card-border)}
+.rateio-row-label{font-size:.85rem;color:var(--fg-muted)}
+.rateio-row-value{font-size:.95rem;font-weight:700;font-variant-numeric:tabular-nums}
+.rateio-row.accent-row{background:rgba(56,189,248,0.04)}
+.rateio-row.accent-row .rateio-row-label{color:var(--accent);font-weight:500}
+.rateio-row.accent-row .rateio-row-value{color:var(--accent)}
+.rateio-footnote{margin-top:.8rem;font-size:.75rem;color:var(--fg-muted);line-height:1.6;opacity:.7}
+
+/* ---- HOLIDAYS SECTION ---- */
+.holidays{position:relative;padding:3rem 0 2rem;overflow:hidden}
+.holidays-sky{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,12,16,0) 0%,rgba(15,25,50,0.4) 30%,rgba(10,12,16,0) 100%);pointer-events:none}
+
+/* Santa sleigh */
+.santa-wrap{position:relative;height:80px;margin-bottom:1rem;overflow:hidden}
+.santa-sleigh{position:absolute;right:-220px;top:10px;opacity:0;transition:none}
+.santa-sleigh.fly{animation:santa-fly 7s ease-in-out infinite}
+@keyframes santa-fly{
+  0%{right:-240px;top:28px;opacity:0}
+  8%{opacity:1}
+  20%{top:10px}
+  50%{top:18px}
+  80%{top:8px}
+  92%{opacity:1}
+  100%{right:calc(100% + 60px);top:14px;opacity:0}
+}
+.santa-sleigh svg{width:200px;height:60px;filter:drop-shadow(0 0 12px rgba(255,200,80,0.3))}
+
+/* Stars twinkling */
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:0}
+.holidays.visible .star{animation:twinkle 2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.1;transform:scale(.8)}50%{opacity:.8;transform:scale(1.3)}}
+
+/* Fireworks */
+.fireworks-container{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fw-burst{position:absolute;width:4px;height:4px;border-radius:50%;opacity:0}
+.holidays.visible .fw-burst{animation:fw-explode 1.8s ease-out forwards}
+@keyframes fw-explode{
+  0%{transform:translate(0,0) scale(0);opacity:0}
+  15%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(1)}
+  100%{transform:translate(calc(var(--dx)*2.5),calc(var(--dy)*2.5 + 30px)) scale(0);opacity:0}
+}
+
+/* Holiday message card */
+.holidays-card{position:relative;z-index:2;margin:0 16px;padding:2rem 1.5rem;border-radius:var(--radius);background:linear-gradient(160deg,rgba(255,200,80,0.04) 0%,rgba(239,68,68,0.03) 50%,rgba(52,211,153,0.03) 100%);border:1px solid rgba(255,200,80,0.1);text-align:center}
+.holidays-icon{font-size:1.6rem;margin-bottom:.6rem;line-height:1}
+.holidays-title{font-family:var(--font-display);font-size:clamp(1.4rem,5vw,1.8rem);line-height:1.2;color:#fff;margin-bottom:1rem}
+.holidays-title .gold{color:#FBBF24}
+.holidays-text{font-size:.86rem;color:var(--fg-muted);line-height:1.75;text-align:left;max-width:440px;margin:0 auto}
+.holidays-text strong{color:var(--fg);font-weight:600}
+.holidays-year{margin-top:1.5rem;font-family:var(--font-display);font-size:clamp(2rem,8vw,3rem);background:linear-gradient(135deg,#FBBF24,#F97316,#EF4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2;opacity:0;transform:scale(.8);transition:opacity 1s ease .8s,transform 1s cubic-bezier(.16,1,.3,1) .8s}
+.holidays.visible .holidays-year{opacity:1;transform:scale(1)}
+.holidays-sign{margin-top:1rem;font-size:.75rem;color:var(--fg-muted);font-style:italic;opacity:.7}
+
+/* ---- FOOTER ---- */
+.page-footer{padding:2.5rem 0 3.5rem;text-align:center;border-top:1px solid var(--divider);margin-top:1.5rem}
+.footer-condo{font-family:var(--font-display);font-size:1.1rem;margin:0 0 .3rem}
+.footer-address{font-size:.75rem;color:var(--fg-muted);margin:0 0 1rem}
+.footer-stamp{display:inline-flex;align-items:center;gap:6px;font-size:.68rem;font-weight:500;color:var(--fg-muted);background:rgba(255,255,255,.025);padding:6px 14px;border-radius:100px;border:1px solid var(--card-border)}
+
+/* ---- ANIMATIONS ---- */
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.12s}
+.reveal-delay-2{transition-delay:.24s}
+.reveal-delay-3{transition-delay:.36s}
+
+/* Slide from sides */
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal-right{opacity:0;transform:translateX(40px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal-left.visible,.reveal-right.visible{opacity:1;transform:translateX(0)}
+
+/* Scale in */
+.reveal-scale{opacity:0;transform:scale(.92);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal-scale.visible{opacity:1;transform:scale(1)}
+
+.counter{font-variant-numeric:tabular-nums}
+
+@media(max-width:360px){
+  .company-body{grid-template-columns:1fr;gap:.8rem}
+  .color-display{flex-direction:column}
+  .conquest-stat-row{flex-direction:column}
+}
+</style>
+
+<!-- URBAN BACKGROUND -->
+<div class="bg-urban">
+  <div class="grid-overlay"></div>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <svg class="skyline" viewBox="0 0 2400 400" preserveAspectRatio="none" fill="currentColor">
+    <rect x="40" y="180" width="50" height="220"/><rect x="48" y="160" width="34" height="20"/>
+    <rect x="120" y="100" width="40" height="300"/><rect x="130" y="80" width="20" height="20"/>
+    <rect x="180" y="220" width="60" height="180"/>
+    <rect x="260" y="60" width="45" height="340"/><rect x="270" y="40" width="25" height="20"/>
+    <rect x="330" y="150" width="55" height="250"/>
+    <rect x="410" y="200" width="40" height="200"/>
+    <rect x="470" y="80" width="50" height="320"/><rect x="480" y="55" width="30" height="25"/>
+    <rect x="540" y="180" width="65" height="220"/>
+    <rect x="630" y="120" width="40" height="280"/>
+    <rect x="690" y="50" width="55" height="350"/><rect x="700" y="30" width="35" height="20"/>
+    <rect x="770" y="190" width="45" height="210"/>
+    <rect x="840" y="140" width="50" height="260"/>
+    <rect x="910" y="90" width="40" height="310"/><rect x="918" y="70" width="24" height="20"/>
+    <rect x="970" y="210" width="60" height="190"/>
+    <rect x="1050" y="70" width="48" height="330"/><rect x="1060" y="48" width="28" height="22"/>
+    <rect x="1120" y="170" width="55" height="230"/>
+    <rect x="1200" y="100" width="40" height="300"/><rect x="1208" y="80" width="24" height="20"/>
+    <rect x="1260" y="200" width="50" height="200"/>
+    <rect x="1340" y="130" width="60" height="270"/>
+    <rect x="1420" y="60" width="45" height="340"/><rect x="1430" y="40" width="25" height="20"/>
+    <rect x="1490" y="190" width="40" height="210"/>
+    <rect x="1550" y="80" width="55" height="320"/>
+    <rect x="1630" y="150" width="45" height="250"/>
+    <rect x="1700" y="110" width="50" height="290"/><rect x="1710" y="90" width="30" height="20"/>
+    <rect x="1770" y="200" width="60" height="200"/>
+    <rect x="1860" y="70" width="40" height="330"/>
+    <rect x="1920" y="160" width="55" height="240"/>
+    <rect x="2000" y="90" width="48" height="310"/><rect x="2010" y="68" width="28" height="22"/>
+    <rect x="2070" y="180" width="50" height="220"/>
+    <rect x="2150" y="120" width="45" height="280"/>
+    <rect x="2220" y="50" width="55" height="350"/><rect x="2230" y="30" width="35" height="20"/>
+    <rect x="2300" y="200" width="60" height="200"/>
+  </svg>
+</div>
+
+<!-- PAGE -->
+<div class="page-wrapper">
+
+  <!-- VIDEO HERO -->
+  <section class="hero-video-wrap">
+    <video class="hero-video" autoplay muted loop playsinline>
+      <source src="video.mp4" type="video/mp4">
+    </video>
+    <div class="hero-video-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><span class="dot"></span> Aprovado em assembleia</div>
+      <h1 class="hero-title">Futuro da <span class="grad">Fachada</span></h1>
+      <p class="hero-subtitle">Renovação aprovada em assembleia. Confira todos os detalhes da obra que vai transformar o nosso edifício.</p>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- BUILDING PHOTO (static) -->
+  <section class="building-photo-section">
+    <div class="building-photo-wrap reveal-scale">
+      <img class="building-photo" src="building-hero.jpg" alt="Fachada atual do Cond. Visconde de Ouro Preto" loading="lazy">
+    </div>
+    <p class="building-photo-caption">Futuro do Visconde de Ouro Preto — fachada com a nova cor</p>
+  </section>
+
+  <!-- COR APROVADA -->
+  <section class="section gutter">
+    <div class="reveal">
+      <p class="section-label">Cor aprovada</p>
+      <h2 class="section-title">Dois tons de cinza claro</h2>
+      <p class="color-note">Paleta aprovada em assembleia para toda a fachada, conferindo um visual moderno e uniforme.</p>
+    </div>
+    <div class="color-display">
+      <div class="color-swatch reveal-left">
+        <div class="swatch-block" style="background:#C2C8CE"></div>
+        <div class="swatch-info">
+          <p class="swatch-name">Cinza claro</p>
+          <p class="swatch-hex">Tom principal</p>
+        </div>
+      </div>
+      <div class="color-swatch reveal-right">
+        <div class="swatch-block" style="background:#9BA3AD"></div>
+        <div class="swatch-info">
+          <p class="swatch-name">Cinza médio</p>
+          <p class="swatch-hex">Detalhes e faixas</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- CONQUISTA FEVEREIRO -->
+  <section class="conquest reveal" id="conquest">
+    <div class="conquest-glow"></div>
+    <div class="confetti-container" id="confetti"></div>
+    <div class="conquest-content">
+      <div class="conquest-badge">&#9733; Conquista da comissão + síndico</div>
+      <h2 class="conquest-title">Primeira parcela só em <span class="february">fevereiro</span></h2>
+      <p class="conquest-desc">
+        Após um rateio que arrecadou <strong>R$ 300 mil</strong> para o Fundo de Obras, cobrindo <strong>mais de 90%</strong> do valor total da obra, a comissão de pintura e o síndico garantiram que os condôminos tenham <strong>dezembro e janeiro livres</strong> de cobranças extras no condomínio.
+      </p>
+      <div class="conquest-stat-row">
+        <div class="conquest-stat reveal-left reveal-delay-1">
+          <div class="conquest-stat-value">R$ 300 mil</div>
+          <div class="conquest-stat-label">Fundo de Obras</div>
+        </div>
+        <div class="conquest-stat reveal-right reveal-delay-2">
+          <div class="conquest-stat-value">+90%</div>
+          <div class="conquest-stat-label">da obra coberta</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- EMPRESA APROVADA -->
+  <section class="section gutter">
+    <div class="reveal">
+      <p class="section-label">Empresa aprovada</p>
+      <h2 class="section-title">Quem vai executar a obra</h2>
+    </div>
+
+    <div class="company-card reveal reveal-delay-1">
+      <div class="company-header">
+        <h3 class="company-name">MR Construções</h3>
+        <p class="company-cnpj">CNPJ 04.010.962/0001-82</p>
+      </div>
+      <div class="company-body">
+        <div class="company-stat">
+          <span class="stat-value">26 anos</span>
+          <span class="stat-label">de mercado</span>
+        </div>
+        <div class="company-stat">
+          <span class="stat-value">5 anos</span>
+          <span class="stat-label">de garantia</span>
+        </div>
+        <div class="company-stat">
+          <span class="stat-value">180</span>
+          <span class="stat-label">dias úteis de prazo</span>
+        </div>
+        <div class="company-stat">
+          <span class="stat-value">R$ 374.800</span>
+          <span class="stat-label">valor total da obra</span>
+        </div>
+      </div>
+      <div class="company-footer">
+        <div class="check-icon">
+          <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6L5 8.5L9.5 3.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="company-footer-text">Responsáveis técnicos: Engenheiro e Arquitetos</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- RATEIO ESTIMATIVA -->
+  <section class="rateio-section gutter">
+    <div class="reveal">
+      <p class="section-label">Rateio final da pintura</p>
+      <h2 class="section-title">Quanto cada unidade vai pagar</h2>
+    </div>
+
+    <div class="rateio-estimate-box reveal reveal-delay-1">
+      <div class="rateio-badge">&#9888;&#65039; Estimativa</div>
+      <p class="rateio-range-label">Valor mensal estimado por apartamento</p>
+      <p class="rateio-range">
+        <span class="currency">R$</span> <span class="counter" data-target="97">0</span>
+        <span class="sep">a</span>
+        <span class="currency">R$</span> <span class="counter" data-target="160">0</span>
+      </p>
+      <p class="rateio-unit">por mês &middot; 6 parcelas a partir de fevereiro</p>
+      <p class="rateio-disclaimer">
+        O valor varia conforme a fração ideal de cada unidade (planta do apartamento). Estes valores são estimativas e podem sofrer ajustes. Lojas e sobrelojas possuem valores proporcionais à sua fração.
+      </p>
+    </div>
+
+    <div class="rateio-breakdown reveal reveal-delay-2">
+      <div class="rateio-row">
+        <span class="rateio-row-label">Valor total da obra</span>
+        <span class="rateio-row-value">R$ <span class="counter" data-target="374800">0</span></span>
+      </div>
+      <div class="rateio-row">
+        <span class="rateio-row-label">Fundo de Obras utilizado</span>
+        <span class="rateio-row-value">R$ 300.000</span>
+      </div>
+      <div class="rateio-row accent-row">
+        <span class="rateio-row-label">Rateio entre condôminos</span>
+        <span class="rateio-row-value">R$ 74.800</span>
+      </div>
+      <div class="rateio-row">
+        <span class="rateio-row-label">Parcelas</span>
+        <span class="rateio-row-value">6x a partir de fevereiro</span>
+      </div>
+    </div>
+
+    <p class="rateio-footnote reveal reveal-delay-3">
+      Valores referentes apenas à pintura e recuperação. O rateio do engenheiro fiscal será calculado à parte.
+    </p>
+  </section>
+
+  <!-- BOAS FESTAS -->
+  <section class="holidays" id="holidays">
+    <div class="holidays-sky"></div>
+    <div class="fireworks-container" id="fireworks"></div>
+
+    <!-- Santa sleigh (SVG silhouette) -->
+    <div class="santa-wrap">
+      <div class="santa-sleigh" id="santa">
+        <svg viewBox="0 0 300 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Reindeer 1 (front) -->
+          <g transform="translate(0,8)">
+            <path d="M28 28 C28 22 32 18 36 18 C40 18 42 20 42 24 L42 26 C44 26 46 28 46 30 C46 34 42 36 38 38 L36 44 M34 44 L32 38 C28 36 24 34 24 30 C24 28 26 26 28 26 Z" fill="#8B6914"/>
+            <circle cx="30" cy="24" r="1.2" fill="#222"/>
+            <ellipse cx="26" cy="28" rx="1.5" ry="1" fill="#111"/>
+            <path d="M30 16 L26 8 M28 10 L24 8 M32 10 L30 6" stroke="#8B6914" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M40 16 L44 8 M42 10 L46 8 M38 10 L40 6" stroke="#8B6914" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="32" y1="38" x2="30" y2="48" stroke="#8B6914" stroke-width="1.3" stroke-linecap="round"/>
+            <line x1="38" y1="38" x2="40" y2="48" stroke="#8B6914" stroke-width="1.3" stroke-linecap="round"/>
+          </g>
+          <!-- Reindeer 2 (back) -->
+          <g transform="translate(38,6)">
+            <path d="M28 28 C28 22 32 18 36 18 C40 18 42 20 42 24 L42 26 C44 26 46 28 46 30 C46 34 42 36 38 38 L36 44 M34 44 L32 38 C28 36 24 34 24 30 C24 28 26 26 28 26 Z" fill="#A07820"/>
+            <circle cx="30" cy="24" r="1.2" fill="#222"/>
+            <ellipse cx="26" cy="28" rx="1.5" ry="1" fill="#111"/>
+            <path d="M30 16 L26 8 M28 10 L24 8" stroke="#A07820" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M40 16 L44 8 M42 10 L46 8" stroke="#A07820" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="32" y1="38" x2="30" y2="48" stroke="#A07820" stroke-width="1.3" stroke-linecap="round"/>
+            <line x1="38" y1="38" x2="40" y2="48" stroke="#A07820" stroke-width="1.3" stroke-linecap="round"/>
+          </g>
+          <!-- Reins -->
+          <path d="M46 36 Q60 32 80 34 Q100 36 120 38" stroke="#FBBF24" stroke-width=".8" opacity=".5" fill="none"/>
+          <path d="M84 34 Q100 32 115 36" stroke="#FBBF24" stroke-width=".8" opacity=".5" fill="none"/>
+          <!-- Sleigh body -->
+          <path d="M115 30 C118 24 125 22 135 22 L195 22 C200 22 204 26 204 30 L206 44 C206 48 202 52 198 52 L118 52 C112 52 108 48 110 42 Z" fill="#C0392B"/>
+          <path d="M110 52 C106 56 108 58 112 58 L208 58 C214 58 216 56 212 52" fill="#922B21"/>
+          <!-- Runner -->
+          <path d="M104 58 C100 62 102 64 108 64 L220 64 C228 64 230 62 226 58" stroke="#FBBF24" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M108 64 C104 66 106 68 112 68" stroke="#FBBF24" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <!-- Sleigh detail -->
+          <path d="M120 30 L120 46" stroke="#A02020" stroke-width="1"/>
+          <path d="M130 28 L130 46" stroke="#A02020" stroke-width="1"/>
+          <!-- Santa -->
+          <ellipse cx="165" cy="20" rx="20" ry="18" fill="#E74C3C"/>
+          <circle cx="162" cy="6" r="9" fill="#FDDCB5"/>
+          <!-- Eyes -->
+          <circle cx="159" cy="5" r="1" fill="#333"/>
+          <circle cx="165" cy="5" r="1" fill="#333"/>
+          <!-- Smile -->
+          <path d="M159 9 Q162 12 165 9" stroke="#c0392b" stroke-width=".8" fill="none" stroke-linecap="round"/>
+          <!-- Hat -->
+          <path d="M153 2 C154 -6 162 -10 170 -6 C174 -4 174 0 172 2" fill="#C0392B"/>
+          <circle cx="172" cy="-7" r="3.5" fill="#fff"/>
+          <rect x="152" y="0" width="22" height="3.5" rx="1.8" fill="#fff"/>
+          <!-- Belt -->
+          <rect x="148" y="24" width="36" height="4" rx="2" fill="#333"/>
+          <rect x="163" y="23" width="6" height="6" rx="1" fill="#FBBF24"/>
+          <!-- Beard -->
+          <path d="M155 8 C155 16 162 20 170 14" fill="#fff" opacity=".9"/>
+          <!-- Arm waving -->
+          <path d="M148 18 L138 10" stroke="#E74C3C" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="137" cy="9" r="3" fill="#FDDCB5"/>
+          <!-- Bag -->
+          <ellipse cx="190" cy="18" rx="14" ry="16" fill="#8B4513" opacity=".85"/>
+          <path d="M182 6 Q190 2 198 6" stroke="#6B3410" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <!-- Star trail -->
+          <circle cx="100" cy="40" r="2" fill="#FBBF24" opacity=".5"><animate attributeName="opacity" values=".5;.1;.5" dur="1s" repeatCount="indefinite"/></circle>
+          <circle cx="88" cy="44" r="1.5" fill="#FBBF24" opacity=".35"><animate attributeName="opacity" values=".35;.05;.35" dur="1.2s" repeatCount="indefinite"/></circle>
+          <circle cx="76" cy="40" r="1" fill="#FBBF24" opacity=".2"><animate attributeName="opacity" values=".2;.02;.2" dur="1.5s" repeatCount="indefinite"/></circle>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Holiday message -->
+    <div class="holidays-card reveal">
+      <div class="holidays-icon">&#127877;</div>
+      <h2 class="holidays-title" style="font-size:clamp(2rem,8vw,2.8rem);margin-bottom:.3rem"><span class="gold">Boas Festas</span></h2>
+      <p style="font-size:clamp(1rem,3.5vw,1.2rem);color:#FBBF24;font-weight:600;margin-bottom:1.2rem;letter-spacing:.02em">do Visconde de Ouro Preto</p>
+      <p class="holidays-text">
+        A Comissão de Pintura e o Síndico desejam a todos os condôminos e suas famílias um final de ano com <strong>leveza e alegria</strong>.
+        <br><br>
+        Dezembro e janeiro chegam mais leves, <strong>sem cobranças extras</strong>, para que cada família possa aproveitar o que realmente importa.
+        <br><br>
+        Em 2027, seguimos juntos, passo a passo, cuidando do que é nosso. Quanto mais próximos estivermos das decisões do nosso condomínio, mais forte se torna a nossa comunidade.
+        <br><br>
+        Que possamos continuar <strong>zelando por este edifício com carinho</strong>, e que cada melhoria reflita o orgulho de morar aqui.
+      </p>
+      <div class="holidays-year">Feliz 2027!</div>
+      <p class="holidays-sign">Comissão de Pintura &middot; Síndico</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="page-footer gutter">
+    <p class="footer-condo">Cond. Visconde de Ouro Preto</p>
+    <p class="footer-address">Praça Pereira Oliveira, 18 &middot; Centro, Florianópolis/SC</p>
+    <span class="footer-stamp">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v4.5L8.5 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.3"/></svg>
+      Comissão de Pintura &middot; Dezembro 2026
+    </span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  // Scroll reveal for all animated elements
+  var allReveal = document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.reveal-scale');
+  var revealObs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.classList.add('visible');
+        revealObs.unobserve(e.target);
+      }
+    });
+  },{threshold:0.12,rootMargin:'0px 0px -20px 0px'});
+  allReveal.forEach(function(el){revealObs.observe(el)});
+
+  // Building photo subtle zoom on scroll
+  var bPhoto = document.querySelector('.building-photo');
+  if(bPhoto){
+    var photoObs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          setTimeout(function(){bPhoto.classList.add('zoomed')},300);
+          photoObs.unobserve(e.target);
+        }
+      });
+    },{threshold:0.3});
+    photoObs.observe(bPhoto);
+  }
+
+  // Confetti burst on conquest section
+  var conquest = document.getElementById('conquest');
+  var confettiBox = document.getElementById('confetti');
+  if(conquest && confettiBox){
+    var colors = ['#34D399','#38BDF8','#818CF8','#FBBF24','#F472B6','#A78BFA'];
+    for(var i=0;i<40;i++){
+      var p = document.createElement('div');
+      p.className = 'confetti-piece';
+      p.style.left = (10+Math.random()*80)+'%';
+      p.style.top = (10+Math.random()*30)+'%';
+      p.style.background = colors[Math.floor(Math.random()*colors.length)];
+      p.style.animationDelay = (Math.random()*0.8)+'s';
+      p.style.width = (4+Math.random()*5)+'px';
+      p.style.height = (4+Math.random()*5)+'px';
+      p.style.borderRadius = Math.random()>0.5?'50%':'1px';
+      p.style.transform = 'rotate('+(Math.random()*360)+'deg)';
+      confettiBox.appendChild(p);
+    }
+    var cObs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          confettiBox.classList.add('active');
+          cObs.unobserve(e.target);
+        }
+      });
+    },{threshold:0.3});
+    cObs.observe(conquest);
+  }
+
+  // Animated counters
+  function animateCounter(el){
+    var target = parseInt(el.dataset.target,10);
+    var duration = 2000;
+    var start = performance.now();
+    function update(now){
+      var elapsed = now-start;
+      var progress = Math.min(elapsed/duration,1);
+      var eased = 1-Math.pow(1-progress,4);
+      var current = Math.round(eased*target);
+      el.textContent = current.toLocaleString('pt-BR');
+      if(progress<1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+  var counters = document.querySelectorAll('.counter[data-target]');
+  var counterObs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        animateCounter(e.target);
+        counterObs.unobserve(e.target);
+      }
+    });
+  },{threshold:0.5});
+  counters.forEach(function(el){counterObs.observe(el)});
+
+  // --- HOLIDAYS: Stars, Santa fly-by, Fireworks ---
+  var holidays = document.getElementById('holidays');
+  var santa = document.getElementById('santa');
+  var fwBox = document.getElementById('fireworks');
+
+  if(holidays){
+    // Create twinkling stars
+    for(var s=0;s<20;s++){
+      var star=document.createElement('div');
+      star.className='star';
+      star.style.left=(5+Math.random()*90)+'%';
+      star.style.top=(5+Math.random()*40)+'%';
+      star.style.animationDelay=(Math.random()*3)+'s';
+      star.style.width=star.style.height=(1+Math.random()*2)+'px';
+      holidays.appendChild(star);
+    }
+
+    // Create firework particles
+    if(fwBox){
+      var fwColors=['#EF4444','#FBBF24','#34D399','#38BDF8','#F472B6','#A78BFA','#fff'];
+      // 3 burst centers
+      var centers=[{x:25,y:25},{x:60,y:15},{x:80,y:30}];
+      centers.forEach(function(c){
+        for(var f=0;f<14;f++){
+          var angle=(f/14)*Math.PI*2;
+          var dist=20+Math.random()*25;
+          var particle=document.createElement('div');
+          particle.className='fw-burst';
+          particle.style.left=c.x+'%';
+          particle.style.top=c.y+'%';
+          particle.style.background=fwColors[Math.floor(Math.random()*fwColors.length)];
+          particle.style.setProperty('--dx',(Math.cos(angle)*dist)+'px');
+          particle.style.setProperty('--dy',(Math.sin(angle)*dist - 15)+'px');
+          particle.style.animationDelay=(2.8+c.x*0.01+Math.random()*0.4)+'s';
+          particle.style.width=particle.style.height=(2+Math.random()*3)+'px';
+          fwBox.appendChild(particle);
+        }
+      });
+    }
+
+    // Trigger on scroll
+    var hObs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          holidays.classList.add('visible');
+          if(santa) santa.classList.add('fly');
+          hObs.unobserve(e.target);
+        }
+      });
+    },{threshold:0.15});
+    hObs.observe(holidays);
+  }
+})();
+</script>
+
+</html>
